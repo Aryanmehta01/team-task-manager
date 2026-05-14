@@ -123,46 +123,6 @@ Visit: **http://localhost:5173**
 
 ---
 
-## 🌐 Deploy to Railway
-
-### Step 1: Push to GitHub
-
-```bash
-git init
-git add .
-git commit -m "Initial commit"
-git remote add origin https://github.com/your-username/team-task-manager
-git push -u origin main
-```
-
-### Step 2: Create Railway Project
-
-1. Go to [railway.app](https://railway.app) and sign in
-2. Click **"New Project"** → **"Deploy from GitHub repo"**
-3. Select your repository
-
-### Step 3: Set Environment Variables
-
-In Railway dashboard → Variables tab, add:
-
-```
-NODE_ENV=production
-JWT_SECRET=your-super-secret-production-key-min-32-chars
-PORT=5000
-```
-
-### Step 4: Deploy
-
-Railway auto-deploys on every push to main. The `railway.toml` handles:
-- Building the React frontend (`npm run build`)
-- Installing backend dependencies
-- Starting the Express server which serves the built frontend
-
-### Step 5: Live URL
-
-Railway provides a public URL like `https://your-app.railway.app` — that's your live URL!
-
----
 
 ## 🔐 API Endpoints
 
@@ -212,17 +172,4 @@ tasks          — id, title, description, project_id, assignee_id,
                  due_date, created_by
 ```
 
----
 
-## 📋 Submission Checklist
-
-- [x] Live URL (Railway)
-- [x] GitHub repository
-- [x] README (this file)
-- [ ] 3–5 min demo video
-
----
-
-## 📄 License
-
-MIT
