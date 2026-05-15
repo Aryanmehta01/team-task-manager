@@ -63,4 +63,13 @@ export const tasks = {
 // Users
 export const users = {
   search: (q) => request(`/users/search?q=${encodeURIComponent(q)}`),
+  me: () => request('/users/me'),
+  updateProfile: (data) => request('/users/me', { method: 'PUT', body: data }),
+  changePassword: (data) => request('/users/me/password', { method: 'PUT', body: data }),
+};
+
+// Team
+export const team = {
+  list: () => request('/team'),
+  updateRole: (userId, role) => request(`/team/${userId}/role`, { method: 'PUT', body: { role } }),
 };

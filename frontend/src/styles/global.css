@@ -1,5 +1,5 @@
 /* =====================================================
-   TASKFLOW — Global Design System
+   TASKMANAGER — Global Design System
    Dark luxury theme with electric indigo accents
    ===================================================== */
 
@@ -453,6 +453,15 @@ img { display: block; max-width: 100%; }
   border-color: var(--accent);
   background: var(--bg-overlay);
   box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.form-input.error {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red);
+}
+
+.form-input.error:focus {
+  box-shadow: 0 0 0 3px var(--red-light);
 }
 
 .form-input::placeholder { color: var(--text-muted); }
@@ -1160,6 +1169,73 @@ select.form-input {
 .loading-pulse { animation: pulse 1.5s ease infinite; }
 
 /* =====================================================
+   Hamburger & Mobile Sidebar
+   ===================================================== */
+.hamburger-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition);
+}
+
+.hamburger-btn:hover {
+  background: var(--bg-overlay);
+  border-color: var(--accent);
+}
+
+.hamburger-btn span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--text-primary);
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+
+.sidebar-close-btn {
+  display: none;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all var(--transition);
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-close-btn:hover {
+  background: var(--red-light);
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+  z-index: 99;
+}
+
+/* =====================================================
    Responsive
    ===================================================== */
 @media (max-width: 1024px) {
@@ -1168,11 +1244,28 @@ select.form-input {
 }
 
 @media (max-width: 768px) {
-  .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; }
-  .sidebar.open { transform: translateX(0); }
+  /* Show hamburger and overlay elements */
+  .hamburger-btn { display: flex; margin-right: 12px; }
+  .sidebar-close-btn { display: flex; }
+  .sidebar-overlay { display: block; }
+
+  /* Sidebar hidden off-screen by default, slides in when .open */
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 200;
+    box-shadow: none;
+    position: fixed;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 4px 0 40px rgba(0, 0, 0, 0.5);
+  }
+
   .main-content { margin-left: 0; }
-  .page-container { padding: 20px; }
-  .topbar { padding: 14px 20px; }
+  .page-container { padding: 20px 16px; }
+  .topbar { padding: 12px 16px; }
   .tasks-board { grid-template-columns: 1fr; }
   .projects-grid { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1212,4 +1305,262 @@ select.form-input {
   width: 32px;
   height: 32px;
   border-width: 3px;
+}
+
+/* =====================================================
+   Custom Select Dropdown
+   ===================================================== */
+.custom-select-container {
+  position: relative;
+  width: 100%;
+}
+
+.custom-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+
+.custom-select-trigger.open {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.custom-select-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.custom-select-search {
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+}
+
+.custom-select-options {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.custom-select-option {
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background var(--transition);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.custom-select-option:last-child {
+  border-bottom: none;
+}
+
+.custom-select-option:hover {
+  background: var(--bg-overlay);
+}
+
+.custom-select-option.selected {
+  background: rgba(91, 95, 250, 0.1);
+  border-left: 3px solid var(--accent);
+  padding-left: 11px;
+}
+
+.custom-select-message {
+  padding: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* =====================================================
+   Custom Date Picker
+   ===================================================== */
+.datepicker-container {
+  position: relative;
+  width: 100%;
+}
+
+.datepicker-trigger.open {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.datepicker-popup {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  width: 320px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  padding: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.datepicker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.datepicker-header button {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.datepicker-header button:hover {
+  background: var(--bg-overlay);
+  border-color: var(--border-strong);
+}
+
+.datepicker-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.datepicker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.datepicker-day-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.datepicker-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.datepicker-day {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.datepicker-day:hover {
+  background: var(--bg-overlay);
+}
+
+.datepicker-day.selected {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 0 10px var(--accent-glow);
+  font-weight: 700;
+}
+
+.datepicker-day.today {
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.datepicker-day.past {
+  color: var(--text-muted);
+  opacity: 0.3;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.datepicker-day.past:hover {
+  background: transparent;
+}
+
+.datepicker-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.time-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-elevated);
+  padding: 6px 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}
+
+.time-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.time-spinner button {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 10px;
+  height: 12px;
+  cursor: pointer;
+}
+
+.time-spinner button:hover {
+  color: var(--text-primary);
+}
+
+.time-value {
+  font-size: 14px;
+  font-weight: 700;
+  font-family: var(--font-display);
+  margin: 2px 0;
+}
+
+.past-locked {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-left: 8px;
+}
+
+.datepicker-actions {
+  display: flex;
+  gap: 8px;
 }

@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Modal from '../components/Modal';
+import UserSelect from '../components/UserSelect';
+import CustomDatePicker from '../components/CustomDatePicker';
+import CustomSelect from '../components/CustomSelect';
 import { projects as projectsAPI, tasks as tasksAPI, users as usersAPI } from '../api';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -42,10 +45,11 @@ export default function ProjectDetail() {
   const [editingTask, setEditingTask] = useState(null);
   const [taskForm, setTaskForm] = useState({ title: '', description: '', assignee_id: '', status: 'todo', priority: 'medium', due_date: '' });
   const [taskSaving, setTaskSaving] = useState(false);
+  const [taskSubmitted, setTaskSubmitted] = useState(false);
 
   // Member modal
   const [showAddMember, setShowAddMember] = useState(false);
-  const [memberEmail, setMemberEmail] = useState('');
+  const [selectedUser, setSelectedUser] = useState(null);
   const [memberRole, setMemberRole] = useState('member');
   const [memberError, setMemberError] = useState('');
   const [addingMember, setAddingMember] = useState(false);
@@ -64,12 +68,14 @@ export default function ProjectDetail() {
 
   const openNewTask = () => {
     setEditingTask(null);
+    setTaskSubmitted(false);
     setTaskForm({ title: '', description: '', assignee_id: '', status: 'todo', priority: 'medium', due_date: '' });
     setShowTask(true);
   };
 
   const openEditTask = (task) => {
     setEditingTask(task);
+    setTaskSubmitted(false);
     setTaskForm({
       title: task.title,
       description: task.description || '',
@@ -83,6 +89,8 @@ export default function ProjectDetail() {
 
   const handleSaveTask = async (e) => {
     e.preventDefault();
+    setTaskSubmitted(true);
+    if (!taskForm.title.trim()) return;
     setTaskSaving(true);
     try {
       const payload = {
@@ -99,6 +107,7 @@ export default function ProjectDetail() {
         setTaskList(prev => [created, ...prev]);
       }
       setShowTask(false);
+      setTaskSubmitted(false);
     } catch (err) {
       console.error(err);
     } finally {
@@ -122,9 +131,10 @@ export default function ProjectDetail() {
     setMemberError('');
     setAddingMember(true);
     try {
-      const member = await projectsAPI.addMember(id, { email: memberEmail, role: memberRole });
+      if (!selectedUser) throw new Error('Please select a user');
+      const member = await projectsAPI.addMember(id, { email: selectedUser.email, role: memberRole });
       setProject(prev => ({ ...prev, members: [...prev.members, member] }));
-      setMemberEmail('');
+      setSelectedUser(null);
       setShowAddMember(false);
     } catch (err) {
       setMemberError(err.message);
@@ -365,12 +375,29 @@ export default function ProjectDetail() {
       )}
 
       {/* Task Modal */}
-      <Modal isOpen={showTask} onClose={() => setShowTask(false)} title={editingTask ? 'Edit Task' : 'New Task'}>
-        <form className="modal-form" onSubmit={handleSaveTask}>
+      <Modal isOpen={showTask} onClose={() => { setShowTask(false); setTaskSubmitted(false); }} title={editingTask ? 'Edit Task' : 'New Task'}>
+        <form className="modal-form" onSubmit={handleSaveTask} noValidate>
           <div className="form-group">
-            <label className="form-label">Task title *</label>
-            <input type="text" className="form-input" placeholder="What needs to be done?"
-              value={taskForm.title} onChange={e => setTaskForm({ ...taskForm, title: e.target.value })} required autoFocus />
+            <label className="form-label" style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+              Task title <span style={{ color: 'var(--red)' }}>*</span>
+            </label>
+            <input
+              type="text"
+              className={`form-input ${taskSubmitted && !taskForm.title.trim() ? 'error' : ''}`}
+              placeholder="What needs to be done?"
+              value={taskForm.title}
+              onChange={e => {
+                setTaskForm({ ...taskForm, title: e.target.value });
+                if (taskSubmitted) setTaskSubmitted(false);
+              }}
+              autoFocus
+            />
+            {taskSubmitted && !taskForm.title.trim() && (
+              <div style={{ color: 'var(--red)', fontSize: 12, marginTop: 4, display: 'flex', gap: 6, alignItems: 'center', fontWeight: 600 }}>
+                <span style={{ background: 'var(--red)', color: 'white', width: 14, height: 14, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 10 }}>!</span>
+                Task title is required.
+              </div>
+            )}
           </div>
 
           <div className="form-group">
@@ -382,36 +409,53 @@ export default function ProjectDetail() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div className="form-group">
               <label className="form-label">Status</label>
-              <select className="form-input" value={taskForm.status} onChange={e => setTaskForm({ ...taskForm, status: e.target.value })}>
-                <option value="todo">To Do</option>
-                <option value="in_progress">In Progress</option>
-                <option value="done">Done</option>
-              </select>
+              <CustomSelect
+                value={taskForm.status}
+                onChange={(val) => setTaskForm({ ...taskForm, status: val })}
+                options={[
+                  { value: 'todo', label: 'To Do', icon: '📋' },
+                  { value: 'in_progress', label: 'In Progress', icon: '⚡', color: 'var(--amber)' },
+                  { value: 'done', label: 'Done', icon: '✅', color: 'var(--green)' },
+                ]}
+              />
             </div>
             <div className="form-group">
               <label className="form-label">Priority</label>
-              <select className="form-input" value={taskForm.priority} onChange={e => setTaskForm({ ...taskForm, priority: e.target.value })}>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
+              <CustomSelect
+                value={taskForm.priority}
+                onChange={(val) => setTaskForm({ ...taskForm, priority: val })}
+                options={[
+                  { value: 'low', label: 'Low', icon: '🟢', color: 'var(--green)' },
+                  { value: 'medium', label: 'Medium', icon: '🟡', color: 'var(--amber)' },
+                  { value: 'high', label: 'High', icon: '🔴', color: 'var(--red)' },
+                ]}
+              />
             </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div className="form-group">
               <label className="form-label">Assign to</label>
-              <select className="form-input" value={taskForm.assignee_id} onChange={e => setTaskForm({ ...taskForm, assignee_id: e.target.value })}>
-                <option value="">Unassigned</option>
-                {project.members?.map(m => (
-                  <option key={m.id} value={m.id}>{m.name}</option>
-                ))}
-              </select>
+              <CustomSelect
+                value={taskForm.assignee_id}
+                onChange={(val) => setTaskForm({ ...taskForm, assignee_id: val })}
+                placeholder="Unassigned"
+                options={[
+                  { value: '', label: 'Unassigned', icon: '👤' },
+                  ...(project.members?.map(m => ({
+                    value: String(m.id),
+                    label: m.name,
+                    meta: m.role,
+                  })) || []),
+                ]}
+              />
             </div>
             <div className="form-group">
               <label className="form-label">Due date</label>
-              <input type="date" className="form-input" value={taskForm.due_date}
-                onChange={e => setTaskForm({ ...taskForm, due_date: e.target.value })} />
+              <CustomDatePicker 
+                value={taskForm.due_date} 
+                onChange={(val) => setTaskForm({ ...taskForm, due_date: val })} 
+              />
             </div>
           </div>
 
@@ -430,9 +474,8 @@ export default function ProjectDetail() {
           {memberError && <div className="auth-error">⚠ {memberError}</div>}
 
           <div className="form-group">
-            <label className="form-label">Email address</label>
-            <input type="email" className="form-input" placeholder="colleague@example.com"
-              value={memberEmail} onChange={e => setMemberEmail(e.target.value)} required autoFocus />
+            <label className="form-label" style={{ fontSize: '12px', letterSpacing: '0.5px' }}>ADD MEMBER</label>
+            <UserSelect value={selectedUser} onChange={setSelectedUser} />
           </div>
 
           <div className="form-group">

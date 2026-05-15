@@ -29,11 +29,14 @@ router.post('/signup', async (req, res) => {
     const colors = ['#5B5FFA', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
     const avatarColor = colors[Math.floor(Math.random() * colors.length)];
 
-    const result = db.prepare(
-      'INSERT INTO users (name, email, password, avatar_color) VALUES (?, ?, ?, ?)'
-    ).run(name, email, hashedPassword, avatarColor);
+    const isFirstUser = db.prepare('SELECT COUNT(*) as count FROM users').get().count === 0;
+    const role = isFirstUser ? 'admin' : 'member';
 
-    const user = db.prepare('SELECT id, name, email, avatar_color, created_at FROM users WHERE id = ?').get(result.lastInsertRowid);
+    const result = db.prepare(
+      'INSERT INTO users (name, email, password, avatar_color, workspace_role) VALUES (?, ?, ?, ?, ?)'
+    ).run(name, email, hashedPassword, avatarColor, role);
+
+    const user = db.prepare('SELECT id, name, email, avatar_color, workspace_role, created_at FROM users WHERE id = ?').get(result.lastInsertRowid);
     const token = generateToken(user);
 
     res.status(201).json({ user, token });
@@ -77,7 +80,7 @@ router.post('/login', async (req, res) => {
 // GET /api/auth/me
 router.get('/me', authenticateToken, (req, res) => {
   const db = getDB();
-  const user = db.prepare('SELECT id, name, email, avatar_color, created_at FROM users WHERE id = ?').get(req.user.id);
+  const user = db.prepare('SELECT id, name, email, avatar_color, workspace_role, created_at FROM users WHERE id = ?').get(req.user.id);
   if (!user) return res.status(404).json({ error: 'User not found' });
   res.json(user);
 });

@@ -7,6 +7,7 @@ const authRoutes = require('./src/routes/auth');
 const projectRoutes = require('./src/routes/projects');
 const taskRoutes = require('./src/routes/tasks');
 const userRoutes = require('./src/routes/users');
+const teamRoutes = require('./src/routes/team');
 
 const { initializeDB } = require('./src/db/database');
 
@@ -28,6 +29,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/team', teamRoutes);
 
 // Serve frontend in production
 if (process.env.NODE_ENV === 'production') {

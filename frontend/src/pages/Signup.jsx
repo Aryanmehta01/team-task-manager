@@ -39,7 +39,7 @@ export default function Signup() {
             fontSize: 20, boxShadow: '0 0 20px rgba(91,95,250,0.3)'
           }}>⚡</div>
           <span style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700 }}>
-            Task<span style={{ color: 'var(--accent)' }}>Flow</span>
+            Task<span style={{ color: 'var(--accent)' }}>Manager</span>
           </span>
         </div>
 

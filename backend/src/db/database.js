@@ -73,6 +73,11 @@ function initializeDB() {
   `);
 
   console.log('✅ Database initialized');
+
+  // Safe migration — add workspace_role if it doesn't exist yet
+  try {
+    db.exec(`ALTER TABLE users ADD COLUMN workspace_role TEXT DEFAULT 'member'`);
+  } catch (_) { /* column already exists, ignore */ }
 }
 
 module.exports = { getDB, initializeDB };

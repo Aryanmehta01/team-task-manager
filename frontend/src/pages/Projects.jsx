@@ -20,6 +20,7 @@ export default function Projects() {
   const [form, setForm] = useState({ name: '', description: '', color: '#5B5FFA' });
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -30,6 +31,7 @@ export default function Projects() {
 
   const handleCreate = async (e) => {
     e.preventDefault();
+    setSubmitted(true);
     if (!form.name.trim()) return;
     setCreating(true);
     setError('');
@@ -37,6 +39,7 @@ export default function Projects() {
       const project = await projectsAPI.create(form);
       setProjectList(prev => [project, ...prev]);
       setShowCreate(false);
+      setSubmitted(false);
       setForm({ name: '', description: '', color: '#5B5FFA' });
       navigate(`/projects/${project.id}`);
     } catch (err) {
@@ -115,31 +118,43 @@ export default function Projects() {
       )}
 
       {/* Create Project Modal */}
-      <Modal isOpen={showCreate} onClose={() => { setShowCreate(false); setError(''); }} title="New Project">
-        <form className="modal-form" onSubmit={handleCreate}>
+      <Modal isOpen={showCreate} onClose={() => { setShowCreate(false); setError(''); setSubmitted(false); }} title="New project">
+        <div style={{ color: 'var(--text-muted)', fontSize: '13px', marginBottom: '20px' }}>
+          You are added as a member automatically so you can assign yourself tasks.
+        </div>
+        <form className="modal-form" onSubmit={handleCreate} noValidate>
           {error && <div className="auth-error">⚠ {error}</div>}
 
           <div className="form-group">
-            <label className="form-label">Project name *</label>
+            <label className="form-label" style={{ display: 'flex', gap: '4px', alignItems: 'center', fontSize: '12px', letterSpacing: '0.5px' }}>
+              NAME <span style={{ color: 'var(--red)' }}>*</span>
+            </label>
             <input
               type="text"
-              className="form-input"
-              placeholder="e.g. Marketing Website Redesign"
+              className={`form-input ${submitted && !form.name.trim() ? 'error' : ''}`}
+              placeholder="e.g. Website relaunch"
               value={form.name}
-              onChange={e => setForm({ ...form, name: e.target.value })}
-              required
+              onChange={e => {
+                setForm({ ...form, name: e.target.value });
+                if (submitted) setSubmitted(false);
+              }}
               autoFocus
             />
+            {submitted && !form.name.trim() && (
+              <div style={{ color: 'var(--red)', fontSize: '12px', marginTop: '6px', display: 'flex', gap: '6px', alignItems: 'center', fontWeight: 600 }}>
+                <span style={{ background: 'var(--red)', color: 'white', width: 14, height: 14, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px' }}>!</span> Project name is required.
+              </div>
+            )}
           </div>
 
           <div className="form-group">
-            <label className="form-label">Description</label>
+            <label className="form-label" style={{ fontSize: '12px', letterSpacing: '0.5px' }}>DESCRIPTION</label>
             <textarea
               className="form-input"
-              placeholder="What is this project about?"
+              placeholder="Optional context for your team"
               value={form.description}
               onChange={e => setForm({ ...form, description: e.target.value })}
-              rows={3}
+              rows={2}
             />
           </div>
 
@@ -162,12 +177,9 @@ export default function Projects() {
             </div>
           </div>
 
-          <div className="modal-footer">
-            <button type="button" className="btn btn-ghost" onClick={() => { setShowCreate(false); setError(''); }}>
-              Cancel
-            </button>
+          <div className="modal-footer" style={{ justifyContent: 'flex-start' }}>
             <button type="submit" className="btn btn-primary" disabled={creating}>
-              {creating ? 'Creating...' : '+ Create Project'}
+              {creating ? 'Creating...' : '+ Create project'}
             </button>
           </div>
         </form>

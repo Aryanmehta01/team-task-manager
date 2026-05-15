@@ -21,7 +21,7 @@ function authenticateToken(req, res, next) {
 
 function generateToken(user) {
   return jwt.sign(
-    { id: user.id, email: user.email, name: user.name },
+    { id: user.id, email: user.email, name: user.name, workspace_role: user.workspace_role },
     JWT_SECRET,
     { expiresIn: '7d' }
   );

@@ -1,8 +1,8 @@
-# ⚡ TaskFlow — Team Task Manager
+# ⚡ TaskManager — Team Task Manager
 
 A full-stack web application for managing projects, assigning tasks, and tracking progress with role-based access control.
 
-![TaskFlow](https://img.shields.io/badge/Stack-React%20%2B%20Node.js%20%2B%20SQLite-5B5FFA)
+![TaskManager](https://img.shields.io/badge/Stack-React%20%2B%20Node.js%20%2B%20SQLite-5B5FFA)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 ---
